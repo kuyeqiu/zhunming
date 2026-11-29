@@ -322,9 +322,11 @@
 }
 
 .result-workbench .bazi-showcase-card .bazi-pillars-table {
+  margin-top: 0;
   background: #ffffff;
   border: 0;
   border-radius: 0;
+  grid-template-columns: 64px repeat(var(--bazi-display-column-count, 4), minmax(0, 1fr));
 }
 
 .result-workbench .bazi-showcase-card .bazi-pillars-cell {
