@@ -736,7 +736,15 @@ select.workspace-ui-control {
   overflow-y: auto;
 }
 
+.profile-ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .profile-ledger-item {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   display: grid;
   gap: 2px;
@@ -748,6 +756,34 @@ select.workspace-ui-control {
   cursor: pointer;
   color: var(--text-primary);
   transition: background 0.18s ease;
+}
+
+.profile-ledger-delete {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.profile-ledger-row:hover .profile-ledger-delete,
+.profile-ledger-delete:focus-visible {
+  opacity: 1;
+}
+
+.profile-ledger-delete:hover {
+  color: var(--accent, #9e2a2b);
+  background: rgba(158, 42, 43, 0.08);
 }
 
 .profile-ledger-item:hover {

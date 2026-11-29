@@ -232,7 +232,7 @@ export const MingluWikiView: React.FC<MingluWikiViewProps> = ({ article }) => {
                     <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
                       {article.beginnerGuide.favorableHabitsPlain.map((h, idx) => (
                         <li key={idx} className="flex items-center gap-1.5">
-                          <span className="text-emerald-500 font-bold">•</span>
+                          <span className="font-bold">•</span>
                           <span>{h}</span>
                         </li>
                       ))}
@@ -245,35 +245,35 @@ export const MingluWikiView: React.FC<MingluWikiViewProps> = ({ article }) => {
               <div className="minglu-subblock mt-6">
                 <h4 className="minglu-subblock-title">人生四部曲：四柱与“根苗花果”生命节律</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div className="minglu-card p-3.5 bg-gradient-to-br to-emerald-50/50 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold mb-1">
+                  <div className="minglu-card minglu-stage-card p-3.5">
+                    <div className="minglu-stage-title text-xs font-bold mb-1">
                       第一幕 · 家族祖荫
                     </div>
-                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="text-xs leading-relaxed">
                       {article.beginnerGuide.fourPillarsMetaphor.year}
                     </div>
                   </div>
-                  <div className="minglu-card p-3.5 bg-gradient-to-br to-sky-50/50 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold text-sky-800 dark:text-sky-300 mb-1">
+                  <div className="minglu-card minglu-stage-card p-3.5">
+                    <div className="minglu-stage-title text-xs font-bold mb-1">
                       第二幕 · 青年成长
                     </div>
-                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="text-xs leading-relaxed">
                       {article.beginnerGuide.fourPillarsMetaphor.month}
                     </div>
                   </div>
-                  <div className="minglu-card p-3.5 bg-gradient-to-br to-rose-50/50 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold text-rose-800 dark:text-rose-300 mb-1">
+                  <div className="minglu-card minglu-stage-card p-3.5">
+                    <div className="minglu-stage-title text-xs font-bold mb-1">
                       第三幕 · 中年立业
                     </div>
-                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="text-xs leading-relaxed">
                       {article.beginnerGuide.fourPillarsMetaphor.day}
                     </div>
                   </div>
-                  <div className="minglu-card p-3.5 bg-gradient-to-br to-purple-50/50 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="text-xs font-bold text-purple-800 dark:text-purple-300 mb-1">
+                  <div className="minglu-card minglu-stage-card p-3.5">
+                    <div className="minglu-stage-title text-xs font-bold mb-1">
                       第四幕 · 晚年丰硕
                     </div>
-                    <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="text-xs leading-relaxed">
                       {article.beginnerGuide.fourPillarsMetaphor.hour}
                     </div>
                   </div>

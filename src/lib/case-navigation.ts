@@ -97,36 +97,66 @@ function resolveChartFeatureSource(feature: ChartWorkspaceId): PromptSourceKey {
   return 'bazi';
 }
 
-export function buildChartFeaturePathForCase(
-  record: PersonalHistoryRecord,
+export function buildChartFeaturePathForInput(
+  rawInput: QueryInputState,
   feature: ChartWorkspaceId,
+  recordId?: string,
 ) {
   const source = resolveChartFeatureSource(feature);
-  const input = normalizeChartInputForSource(record.input, source);
 
   if (feature === 'compatibility') {
-    const params = new URLSearchParams(
-      buildInputStateSearch({ ...input, analysisMode: 'compatibility' }),
+    if (rawInput.analysisMode === 'compatibility') {
+      return buildChartRecordPath(
+        rawInput,
+        {
+          ...createDefaultPromptState(),
+          tab: 'bazi',
+          promptSource: 'bazi',
+          baziShortcutMode: '合婚',
+          baziPresetId: 'ai-compat-marriage',
+        },
+        recordId,
+      );
+    }
+    const compatInput = normalizeChartInputForSource(
+      { ...rawInput, analysisMode: 'compatibility' },
+      source,
     );
-    params.set(CHART_RECORD_PARAM, record.id);
+    const params = new URLSearchParams(buildInputStateSearch(compatInput));
+    if (recordId) params.set(CHART_RECORD_PARAM, recordId);
     return `/chart/compatibility?${params.toString()}`;
   }
 
-  if ((feature === 'astrolabe' || feature === 'qizheng') && !hasCompletePreciseBirthData(input)) {
-    const params = new URLSearchParams(buildInputStateSearch(input));
-    params.set(CHART_RECORD_PARAM, record.id);
+  const singleInput = normalizeChartInputForSource(
+    { ...rawInput, analysisMode: 'single' },
+    source,
+  );
+
+  if (
+    (feature === 'astrolabe' || feature === 'qizheng') &&
+    !hasCompletePreciseBirthData(singleInput)
+  ) {
+    const params = new URLSearchParams(buildInputStateSearch(singleInput));
+    if (recordId) params.set(CHART_RECORD_PARAM, recordId);
     return `/chart/${feature}?${params.toString()}`;
   }
 
   return buildChartRecordPath(
-    input,
+    singleInput,
     {
       ...createDefaultPromptState(),
       tab: resolveResultTab(source),
       promptSource: source,
     },
-    record.id,
+    recordId,
   );
+}
+
+export function buildChartFeaturePathForCase(
+  record: PersonalHistoryRecord,
+  feature: ChartWorkspaceId,
+) {
+  return buildChartFeaturePathForInput(record.input, feature, record.id);
 }
 
 export function buildPersonalRecordPath(record: PersonalHistoryRecord) {

@@ -15,10 +15,12 @@ export function WorkspaceToolSwitcher({
   current,
   group,
   ariaLabel,
+  getFeaturePath,
 }: {
   current: WorkspaceFeatureId;
   group: WorkspaceFeatureGroup;
   ariaLabel: string;
+  getFeaturePath?: (featureId: WorkspaceFeatureId) => string;
 }) {
   const features = WORKSPACE_FEATURES.filter((item) => item.group === group);
   if (features.length <= 1) return null;
@@ -28,7 +30,7 @@ export function WorkspaceToolSwitcher({
       {features.map((feature) => (
         <Link
           key={feature.id}
-          to={buildWorkspaceFeaturePath(feature.id)}
+          to={getFeaturePath ? getFeaturePath(feature.id) : buildWorkspaceFeaturePath(feature.id)}
           className={`workspace-tool-chip${feature.id === current ? ' is-active' : ''}`}
           aria-current={feature.id === current ? 'page' : undefined}
         >

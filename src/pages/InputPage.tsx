@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { getPersonReferenceLabel, type PersonRole } from '@/lib/input-labels';
 import {
+  removePersonalHistory,
   sortPersonalCasesForQuickSwitch,
   upsertCompatibilityHistory,
   upsertPersonalHistory,
@@ -765,7 +766,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                 {cases.length ? (
                   <ul className="profile-ledger-list">
                     {sortPersonalCasesForQuickSwitch(cases).map((record) => (
-                      <li key={record.id}>
+                      <li key={record.id} className="profile-ledger-row">
                         <button
                           type="button"
                           className={`profile-ledger-item${record.id === (routeCaseId ?? activeCaseId) ? ' is-active' : ''}`}
@@ -773,6 +774,22 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                         >
                           <span className="profile-ledger-item-name">{record.name}</span>
                           <span className="profile-ledger-item-meta">{record.birthText}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="profile-ledger-delete"
+                          title="删除岁庚"
+                          aria-label={`删除 ${record.name}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            if (!window.confirm(`确定删除岁庚「${record.name}」吗？`)) return;
+                            removePersonalHistory(record.id);
+                            if (routeCaseId === record.id) {
+                              navigate('/profile', { replace: true });
+                            }
+                          }}
+                        >
+                          ×
                         </button>
                       </li>
                     ))}
@@ -858,7 +875,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                     {cases.length ? (
                       <ul className="profile-ledger-list">
                         {sortPersonalCasesForQuickSwitch(cases).map((record) => (
-                          <li key={record.id}>
+                          <li key={record.id} className="profile-ledger-row">
                             <button
                               type="button"
                               className={`profile-ledger-item${record.id === selectedChartCaseId ? ' is-active' : ''}`}
@@ -866,6 +883,22 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                             >
                               <span className="profile-ledger-item-name">{record.name}</span>
                               <span className="profile-ledger-item-meta">{record.birthText}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="profile-ledger-delete"
+                              title="删除岁庚"
+                              aria-label={`删除 ${record.name}`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (!window.confirm(`确定删除岁庚「${record.name}」吗？`)) return;
+                                removePersonalHistory(record.id);
+                                if (selectedChartCaseId === record.id) {
+                                  selectChartCase(null);
+                                }
+                              }}
+                            >
+                              ×
                             </button>
                           </li>
                         ))}

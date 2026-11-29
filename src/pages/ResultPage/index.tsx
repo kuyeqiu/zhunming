@@ -148,7 +148,13 @@ import { buildCurrentBaziFortuneSelection } from '@/components/BaziFortuneTools/
 import type { BaziFortuneSelectionValue } from 'mingyu-core/bazi';
 import { PromptWorkbenchPanel } from '@/components/PromptPreview';
 import { DropdownSelect, type DropdownSelectOption } from '@/components/DropdownSelect';
-import { normalizeChartInputForSource, preserveResultContextParams } from '@/lib/case-navigation';
+import {
+  buildChartFeaturePathForInput,
+  CHART_RECORD_PARAM,
+  normalizeChartInputForSource,
+  preserveResultContextParams,
+} from '@/lib/case-navigation';
+import { isChartWorkspaceId } from '@/lib/workspace';
 import {
   parseQizhengFlowTarget,
   QIZHENG_FLOW_TARGET_PARAM,
@@ -3266,9 +3272,22 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
         {!isAssistantPage ? (
           <aside className="result-tool-rail" aria-label="命盘切换栏">
             <WorkspaceToolSwitcher
-              current={promptState.promptSource}
+              current={
+                inputState.analysisMode === 'compatibility'
+                  ? 'compatibility'
+                  : promptState.promptSource
+              }
               group="chart"
               ariaLabel="命盘工具切换"
+              getFeaturePath={(featureId) =>
+                isChartWorkspaceId(featureId)
+                  ? buildChartFeaturePathForInput(
+                      inputState,
+                      featureId,
+                      searchParams.get(CHART_RECORD_PARAM) ?? undefined,
+                    )
+                  : `/chart/${featureId}`
+              }
             />
           </aside>
         ) : null}
