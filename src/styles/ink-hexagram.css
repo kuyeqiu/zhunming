@@ -235,6 +235,23 @@
   grid-template-columns: minmax(84px, 108px) minmax(68px, 86px) minmax(68px, 86px);
 }
 
+.workspace-ui-date-row.has-time-index,
+.profile-ledger-form .workspace-ui-date-row.has-time-index {
+  grid-template-columns: minmax(84px, 108px) minmax(68px, 86px) minmax(68px, 86px) minmax(175px, 220px);
+  align-items: end;
+}
+
+@media (max-width: 640px) {
+  .workspace-ui-date-row.has-time-index,
+  .profile-ledger-form .workspace-ui-date-row.has-time-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workspace-ui-date-row.has-time-index .workspace-ui-time-index-field {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---- 岁庚右侧展示区 (.ink-hex-showcase)：左水墨大卦，右「今日之卦 + 今日吉凶」等宽纵排 ---- */
 .ink-hex-showcase {
   min-width: 0;

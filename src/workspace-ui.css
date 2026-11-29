@@ -807,6 +807,56 @@ select.workspace-ui-control {
   background: #731b1c !important;
 }
 
+/* 问题灵感选项卡片：允许完整换行、左对齐，防止文本溢出重叠 */
+.question-inspiration-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .question-inspiration-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.question-inspiration-item {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 40px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 10px;
+  background: #faf9f5;
+  color: #181715;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.question-inspiration-item:hover {
+  background: rgba(158, 42, 43, 0.06);
+  border-color: rgba(158, 42, 43, 0.28);
+  color: #9e2a2b;
+}
+
+.question-inspiration-item.is-selected {
+  background: rgba(158, 42, 43, 0.08);
+  border-color: rgba(158, 42, 43, 0.4);
+  color: #9e2a2b;
+  font-weight: 500;
+}
+
 .profile-ledger-item:hover {
   background: var(--surface-soft);
 }

@@ -116,7 +116,7 @@ export function QuestionInspirationModal(props: QuestionInspirationModalProps) {
                   ) : null}
                   <div className="question-inspiration-list">
                     {section.items.map((item) => (
-                      <Button
+                      <button
                         key={item.id}
                         type="button"
                         className={`question-inspiration-item ${
@@ -128,7 +128,7 @@ export function QuestionInspirationModal(props: QuestionInspirationModalProps) {
                           <span className="question-inspiration-tag">{item.tag}</span>
                         ) : null}
                         <span>{item.question}</span>
-                      </Button>
+                      </button>
                     ))}
                   </div>
                 </div>

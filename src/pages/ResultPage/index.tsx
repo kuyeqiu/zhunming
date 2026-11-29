@@ -586,8 +586,9 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
       promptState.promptSource === 'astrolabe' ||
       promptState.promptSource === 'qimen-lifetime');
   const viewportSize = useViewportSize({ width: 0, height: 0 });
+  const [isAiPanelHidden, setIsAiPanelHidden] = useState(false);
   const isCompactResultLayout = viewportSize.width > 0 && viewportSize.width < 980;
-  const showEmbeddedAssistant = !isAssistantPage && !isCompactResultLayout;
+  const showEmbeddedAssistant = !isAssistantPage && !isCompactResultLayout && !isAiPanelHidden;
   const showAssistantPane = isAssistantPage || showEmbeddedAssistant;
 
   const baziDraftStorageKey = useMemo(
@@ -3178,23 +3179,6 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
           onChange={(value) => updatePromptState({ qimenLifetimeStageModel: value })}
         />
       ) : null}
-      <small className="workspace-prompt-scope-summary">
-        {isUnknownTimeBaziPrompt
-          ? '本命候选比较（出生时辰待补）'
-          : isQimenLifetimePromptSource
-            ? QIMEN_LIFETIME_STAGE_MODEL_DESCRIPTIONS[promptState.qimenLifetimeStageModel]
-            : promptState.promptSource === 'ziwei'
-              ? ziweiScopeSummaryText
-              : promptState.promptSource === 'astrolabe'
-                ? promptState.astrolabeScope === 'natal'
-                  ? '本命盘'
-                  : `${promptState.astrolabeScopeDate || currentDateStr} · ${promptState.astrolabeScope === 'full' ? '各层行运' : promptState.astrolabeScope === 'yearly' ? '全年' : promptState.astrolabeScope === 'monthly' ? '整月' : '当日'}`
-                : promptState.baziFortuneScope === 'full'
-                  ? '本命与全部大运流年'
-                  : promptBaziScopeContext?.scope === 'dayun'
-                    ? `${promptBaziScopeContext.displayLabel} · ${promptBaziScopeContext.cycleTimeRange.start.year}～${promptBaziScopeContext.cycleTimeRange.end.year}年`
-                    : promptBaziScopeContext?.displayLabel || '本命盘与大运概览'}
-      </small>
     </div>
   ) : null;
   // 方案 A：八字单人盘改为「左宽主工作台（四柱盘 + 岁运 + 格局喜用卡）+ 右可拖拽 AI」双栏，不再挤占 400px 窄左栏
@@ -3767,6 +3751,7 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                   workspaceMode
                   composerTools={aiComposerTools}
                   inputResetKey={`${inputSearch}:${promptState.promptSource}:${rangePromptCacheIdentity || baziPromptCacheIdentity}`}
+                  onClose={showEmbeddedAssistant ? () => setIsAiPanelHidden(true) : undefined}
                 />
               </div>
             ) : (
@@ -3870,6 +3855,16 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
         </div>
       </div>
       </div>
+      {!isAssistantPage && !isCompactResultLayout && isAiPanelHidden ? (
+        <button
+          type="button"
+          className="result-ai-reopen-btn"
+          onClick={() => setIsAiPanelHidden(false)}
+          aria-label="展开解答栏"
+        >
+          展开解答
+        </button>
+      ) : null}
       </div>
 
       {!isAssistantPage ? (

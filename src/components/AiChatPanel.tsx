@@ -61,6 +61,8 @@ interface AiChatPanelProps {
   readingResourceError?: string;
   /** 重新生成失败的完整结构化资料。 */
   onRetryReadingResources?: () => void;
+  /** 关闭当前解答侧栏（桌面工作台可收起右侧 AI 面板） */
+  onClose?: () => void;
 }
 
 const PLACEHOLDER = '输入你想询问的问题…';
@@ -148,6 +150,7 @@ function AiChatPanelImpl({
   readingResourceRequired = false,
   readingResourceError,
   onRetryReadingResources,
+  onClose,
 }: AiChatPanelProps) {
   const {
     turns,
@@ -635,6 +638,16 @@ function AiChatPanelImpl({
           {hasStarted || activeSessionId ? (
             <WorkspaceButton variant="outline" size="small" onClick={handleNewChat} disabled={isBusy}>
               新对话
+            </WorkspaceButton>
+          ) : null}
+          {onClose ? (
+            <WorkspaceButton
+              variant="outline"
+              size="small"
+              onClick={onClose}
+              aria-label="关闭解答栏"
+            >
+              关闭
             </WorkspaceButton>
           ) : null}
         </div>

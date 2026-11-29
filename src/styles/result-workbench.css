@@ -21,6 +21,12 @@
   min-height: 0;
 }
 
+.result-workbench-body > .result-tab-stage:not(.result-workbench) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 @media (min-width: 980px) {
   .result-workbench-shell {
     flex-direction: row;
@@ -101,6 +107,33 @@
 .result-tool-rail-minglu.is-active {
   background: #671718;
   box-shadow: 0 0 0 2px rgba(139, 35, 36, 0.28);
+}
+
+/* 收起右侧解答栏后的重新展开按钮 */
+.result-ai-reopen-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid rgba(24, 23, 21, 0.16);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #181715;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(24, 23, 21, 0.12);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.result-ai-reopen-btn:hover {
+  border-color: rgba(158, 42, 43, 0.45);
+  color: #9e2a2b;
+  transform: translateY(-1px);
 }
 
 /* 八字 / 命录 内联切换胶囊（紧邻「男/女」徽标） */

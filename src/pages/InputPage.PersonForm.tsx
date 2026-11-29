@@ -184,7 +184,13 @@ export const PersonForm = memo(function PersonForm({
               ) : null}
             </div>
 
-            <div className="workspace-ui-form-row workspace-ui-date-row">
+            <div
+              className={`workspace-ui-form-row workspace-ui-date-row${
+                !(forcePreciseBirthPlace || useTrueSolarTime || hasStandardClockInput)
+                  ? ' has-time-index'
+                  : ''
+              }`}
+            >
               <div className="workspace-ui-field">
                 <Label htmlFor={`${role}-year-input`}>年</Label>
                 <Input
@@ -221,6 +227,20 @@ export const PersonForm = memo(function PersonForm({
                   onChange={(event) => updateNumericField(role, 'day', event.target.value)}
                 />
               </div>
+              {!(forcePreciseBirthPlace || useTrueSolarTime || hasStandardClockInput) ? (
+                <div className="workspace-ui-field workspace-ui-time-index-field">
+                  <Label htmlFor={`${role}-time-index-input`}>时辰</Label>
+                  <DropdownSelect
+                    id={`${role}-time-index-input`}
+                    value={String(getPersonValue(form, role, 'timeIndex'))}
+                    options={getBirthTimeDropdownOptions(allowUnknownTime)}
+                    variant="field"
+                    onChange={(value) =>
+                      updatePersonField(role, 'timeIndex', value === '' ? '' : Number(value))
+                    }
+                  />
+                </div>
+              ) : null}
             </div>
 
             {forcePreciseBirthPlace ? null : (
@@ -263,22 +283,7 @@ export const PersonForm = memo(function PersonForm({
                   </div>
                 </div>
               </>
-            ) : (
-              <div className="workspace-ui-form-row">
-                <div className="workspace-ui-field">
-                  <Label htmlFor={`${role}-time-index-input`}>时辰</Label>
-                  <DropdownSelect
-                    id={`${role}-time-index-input`}
-                    value={String(getPersonValue(form, role, 'timeIndex'))}
-                    options={getBirthTimeDropdownOptions(allowUnknownTime)}
-                    variant="field"
-                    onChange={(value) =>
-                      updatePersonField(role, 'timeIndex', value === '' ? '' : Number(value))
-                    }
-                  />
-                </div>
-              </div>
-            )}
+            ) : null}
           </>
         )}
         {forcePreciseBirthPlace || useTrueSolarTime ? (
