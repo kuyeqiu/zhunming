@@ -17,7 +17,7 @@ export function WorkspaceToolSwitcher({
   ariaLabel,
   getFeaturePath,
 }: {
-  current: WorkspaceFeatureId;
+  current?: WorkspaceFeatureId;
   group: WorkspaceFeatureGroup;
   ariaLabel: string;
   getFeaturePath?: (featureId: WorkspaceFeatureId) => string;

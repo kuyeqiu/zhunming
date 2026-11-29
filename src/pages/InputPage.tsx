@@ -242,6 +242,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
     useState<CompatibilityPromptSource>('bazi');
   const [error, setError] = useState('');
   const [isInstantDialogOpen, setIsInstantDialogOpen] = useState(false);
+  const [pendingDeleteCase, setPendingDeleteCase] = useState<PersonalHistoryRecord | null>(null);
   const [selectedChartCaseId, setSelectedChartCaseId] = useState<string | null>(routeCaseId);
   const [casePickerRole, setCasePickerRole] = useState<PersonRole | null>(null);
   const [caseSearchText, setCaseSearchText] = useState('');
@@ -782,11 +783,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                           aria-label={`删除 ${record.name}`}
                           onClick={(event) => {
                             event.stopPropagation();
-                            if (!window.confirm(`确定删除岁庚「${record.name}」吗？`)) return;
-                            removePersonalHistory(record.id);
-                            if (routeCaseId === record.id) {
-                              navigate('/profile', { replace: true });
-                            }
+                            setPendingDeleteCase(record);
                           }}
                         >
                           ×
@@ -891,11 +888,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
                               aria-label={`删除 ${record.name}`}
                               onClick={(event) => {
                                 event.stopPropagation();
-                                if (!window.confirm(`确定删除岁庚「${record.name}」吗？`)) return;
-                                removePersonalHistory(record.id);
-                                if (selectedChartCaseId === record.id) {
-                                  selectChartCase(null);
-                                }
+                                setPendingDeleteCase(record);
                               }}
                             >
                               ×
@@ -1055,6 +1048,47 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
             <WorkspaceButton onClick={() => setIsInstantDialogOpen(false)}>取消</WorkspaceButton>
             <WorkspaceButton variant="primary" onClick={handleInstantSubmit}>
               立即起盘
+            </WorkspaceButton>
+          </footer>
+        </WorkspaceDialog>
+      ) : null}
+      {pendingDeleteCase ? (
+        <WorkspaceDialog
+          className="workspace-delete-case-dialog"
+          labelledBy="workspace-delete-case-title"
+          onClose={() => setPendingDeleteCase(null)}
+        >
+          <header className="workspace-ui-dialog-header">
+            <div>
+              <h2 id="workspace-delete-case-title">删除岁庚</h2>
+              <p>删除后该条岁庚记录将无法恢复。</p>
+            </div>
+          </header>
+          <div className="workspace-ui-dialog-body workspace-delete-case-body">
+            <p className="workspace-delete-case-summary">
+              确定删除 <strong>{pendingDeleteCase.name}</strong>（{pendingDeleteCase.birthText}）吗？
+            </p>
+          </div>
+          <footer className="workspace-ui-dialog-footer">
+            <WorkspaceButton variant="outline" onClick={() => setPendingDeleteCase(null)}>
+              取消
+            </WorkspaceButton>
+            <WorkspaceButton
+              variant="primary"
+              className="workspace-delete-case-confirm"
+              onClick={() => {
+                const target = pendingDeleteCase;
+                removePersonalHistory(target.id);
+                if (mode === 'profile' && routeCaseId === target.id) {
+                  navigate('/profile', { replace: true });
+                }
+                if (selectedChartCaseId === target.id) {
+                  selectChartCase(null);
+                }
+                setPendingDeleteCase(null);
+              }}
+            >
+              确认删除
             </WorkspaceButton>
           </footer>
         </WorkspaceDialog>

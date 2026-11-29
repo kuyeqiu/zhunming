@@ -786,6 +786,27 @@ select.workspace-ui-control {
   background: rgba(158, 42, 43, 0.08);
 }
 
+.workspace-delete-case-dialog {
+  max-width: 400px;
+}
+
+.workspace-delete-case-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.workspace-delete-case-confirm {
+  background: #8b2324 !important;
+  border-color: #7a1c1d !important;
+  color: #ffffff !important;
+}
+
+.workspace-delete-case-confirm:hover {
+  background: #731b1c !important;
+}
+
 .profile-ledger-item:hover {
   background: var(--surface-soft);
 }

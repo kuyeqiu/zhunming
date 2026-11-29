@@ -66,6 +66,41 @@
     text-align: center;
     white-space: nowrap;
   }
+
+  .result-tool-rail-minglu-wrap {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(24, 23, 21, 0.1);
+  }
+}
+
+/* 左侧栏「合盘」下方独立「命录」入口（暗红色底色标记） */
+.result-tool-rail-minglu {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid #7a1c1d;
+  border-radius: 8px;
+  background: #8b2324;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+.result-tool-rail-minglu:hover {
+  background: #761c1d;
+}
+
+.result-tool-rail-minglu.is-active {
+  background: #671718;
+  box-shadow: 0 0 0 2px rgba(139, 35, 36, 0.28);
 }
 
 /* 八字 / 命录 内联切换胶囊（紧邻「男/女」徽标） */

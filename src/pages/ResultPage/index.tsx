@@ -3231,28 +3231,8 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
     </>
   );
 
-  const inlineBaziSubTabs =
-    !isAssistantPage &&
-    chartTabs.length > 1 &&
-    (activeChartTab === 'bazi' || activeChartTab === 'minglu') &&
-    chartTabs.every((t) => t === 'bazi' || t === 'minglu');
-
-  const baziSubTabsNode = inlineBaziSubTabs ? (
-    <div className="bazi-inline-subtabs" role="tablist" aria-label="结果内容">
-      {chartTabs.map((tab) => (
-        <button
-          key={tab}
-          type="button"
-          role="tab"
-          aria-selected={activeChartTab === tab}
-          className={activeChartTab === tab ? 'is-active' : ''}
-          onClick={() => switchTab(tab)}
-        >
-          {tab === 'bazi' ? '八字' : '命录'}
-        </button>
-      ))}
-    </div>
-  ) : null;
+  const hasMingluTab = !isAssistantPage && chartTabs.includes('minglu');
+  const visibleResultSubTabs = chartTabs.filter((tab) => tab !== 'minglu');
 
   return (
     <div
@@ -3273,9 +3253,11 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
           <aside className="result-tool-rail" aria-label="命盘切换栏">
             <WorkspaceToolSwitcher
               current={
-                inputState.analysisMode === 'compatibility'
-                  ? 'compatibility'
-                  : promptState.promptSource
+                activeChartTab === 'minglu'
+                  ? undefined
+                  : inputState.analysisMode === 'compatibility'
+                    ? 'compatibility'
+                    : promptState.promptSource
               }
               group="chart"
               ariaLabel="命盘工具切换"
@@ -3289,6 +3271,18 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                   : `/chart/${featureId}`
               }
             />
+            {hasMingluTab ? (
+              <div className="result-tool-rail-minglu-wrap">
+                <button
+                  type="button"
+                  className={`result-tool-rail-minglu${activeChartTab === 'minglu' ? ' is-active' : ''}`}
+                  aria-current={activeChartTab === 'minglu' ? 'page' : undefined}
+                  onClick={() => switchTab('minglu')}
+                >
+                  命录
+                </button>
+              </div>
+            ) : null}
           </aside>
         ) : null}
 
@@ -3303,10 +3297,10 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
             </div>
           ) : null}
 
-          {!isAssistantPage && chartTabs.length > 1 && !inlineBaziSubTabs ? (
+          {!isAssistantPage && visibleResultSubTabs.length > 1 && activeChartTab !== 'minglu' ? (
             <div className="workspace-result-navigation">
               <div className="workspace-ui-tabs" aria-label="结果内容">
-                {chartTabs.map((tab) => {
+                {visibleResultSubTabs.map((tab) => {
                   const label =
                     tab === 'bazi'
                       ? '八字'
@@ -3387,7 +3381,6 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                           isInstant={isInstantResult}
                           timeBasisLabel={instantTimeBasisLabel}
                           variant={showInlineBaziReading ? 'board' : 'full'}
-                          headerExtra={baziSubTabsNode}
                         />
                         {showInlineBaziReading ? (
                           <BaziReadingPanel
@@ -3646,12 +3639,6 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
         >
           {mountedTabs.minglu ? (
             <>
-              {inlineBaziSubTabs ? (
-                <div className="bazi-minglu-subbar">
-                  <strong>命录</strong>
-                  {baziSubTabsNode}
-                </div>
-              ) : null}
               {baziBirthRange.requested ? (
                 <>
                   <BirthRangeNavigator state={rangeNavigatorState} />
