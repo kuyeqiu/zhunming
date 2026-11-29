@@ -4,6 +4,123 @@
    仅在 .result-tab-stage.result-workbench 下生效。
    ═══════════════════════════════════════════════════════════════ */
 
+/* 左侧竖向命盘切换栏 + 右侧主工作台 */
+.result-workbench-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 10px;
+}
+
+.result-workbench-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 980px) {
+  .result-workbench-shell {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .result-tool-rail {
+    flex: 0 0 74px;
+    width: 74px;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 6px;
+    border: 1px solid rgba(24, 23, 21, 0.1);
+    border-radius: 12px;
+    background: #ffffff;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .result-tool-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .result-tool-rail .workspace-tool-switcher {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .result-tool-rail .workspace-tool-switcher a,
+  .result-tool-rail .workspace-tool-switcher button {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* 八字 / 命录 内联切换胶囊（紧邻「男/女」徽标） */
+.bazi-inline-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+  border-radius: 8px;
+  background: #faf9f5;
+}
+
+.bazi-inline-subtabs button {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6d6960;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.bazi-inline-subtabs button:hover {
+  color: #181715;
+}
+
+.bazi-inline-subtabs button.is-active {
+  background: #ffffff;
+  color: #9e2a2b;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(24, 23, 21, 0.08);
+}
+
+.bazi-minglu-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.bazi-minglu-subbar strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #181715;
+}
+
 .result-tab-stage.result-workbench {
   --w-left: 400px;
   --w-right: 460px;

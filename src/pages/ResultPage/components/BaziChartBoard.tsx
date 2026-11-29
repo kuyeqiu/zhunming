@@ -599,8 +599,18 @@ export const BaziChartBoard = memo(function BaziChartBoard(props: {
   timeBasisLabel?: string;
   /** 'board' = 只渲染排盘盘面（解读区块移到 BaziReadingPanel） */
   variant?: 'full' | 'board';
+  /** 顶部右侧附加控件（如「八字 / 命录」内联切换） */
+  headerExtra?: ReactNode;
 }) {
-  const { title, name, result, isInstant = false, timeBasisLabel, variant = 'full' } = props;
+  const {
+    title,
+    name,
+    result,
+    isInstant = false,
+    timeBasisLabel,
+    variant = 'full',
+    headerExtra,
+  } = props;
   const showReadingBlocks = variant !== 'board';
   const [fortuneColumns, setFortuneColumns] = useState<BaziFortuneDisplayColumn[]>([]);
   const [interactionsExpanded, setInteractionsExpanded] = useState(true);
@@ -931,6 +941,7 @@ export const BaziChartBoard = memo(function BaziChartBoard(props: {
           <h2>{name}</h2>
         </div>
         <div className="result-chip-row">
+          {headerExtra}
           {!isInstant ? <span className="result-chip">{formatGender(result.gender)}</span> : null}
           {isInstant && timeBasisLabel ? (
             <span className="result-chip is-accent">{timeBasisLabel}</span>

@@ -3225,6 +3225,29 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
     </>
   );
 
+  const inlineBaziSubTabs =
+    !isAssistantPage &&
+    chartTabs.length > 1 &&
+    (activeChartTab === 'bazi' || activeChartTab === 'minglu') &&
+    chartTabs.every((t) => t === 'bazi' || t === 'minglu');
+
+  const baziSubTabsNode = inlineBaziSubTabs ? (
+    <div className="bazi-inline-subtabs" role="tablist" aria-label="结果内容">
+      {chartTabs.map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          role="tab"
+          aria-selected={activeChartTab === tab}
+          className={activeChartTab === tab ? 'is-active' : ''}
+          onClick={() => switchTab(tab)}
+        >
+          {tab === 'bazi' ? '八字' : '命录'}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   return (
     <div
       className={`page-shell workspace-result-page-shell${
@@ -3239,58 +3262,62 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
         />
       ) : null}
 
-      {!isAssistantPage &&
-      birthTimeIntervals.length > 0 &&
-      !(activeChartTab === 'bazi' && baziBirthRange.requested) ? (
-        <div className="workspace-ui-form-case-hint" role="note" aria-label="出生时间范围">
-          {birthTimeIntervals.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </div>
-      ) : null}
+      <div className="result-workbench-shell">
+        {!isAssistantPage ? (
+          <aside className="result-tool-rail" aria-label="命盘切换栏">
+            <WorkspaceToolSwitcher
+              current={promptState.promptSource}
+              group="chart"
+              ariaLabel="命盘工具切换"
+            />
+          </aside>
+        ) : null}
 
-      {!isAssistantPage ? (
-        <WorkspaceToolSwitcher
-          current={promptState.promptSource}
-          group="chart"
-          ariaLabel="命盘工具切换"
-        />
-      ) : null}
+        <div className="result-workbench-body">
+          {!isAssistantPage &&
+          birthTimeIntervals.length > 0 &&
+          !(activeChartTab === 'bazi' && baziBirthRange.requested) ? (
+            <div className="workspace-ui-form-case-hint" role="note" aria-label="出生时间范围">
+              {birthTimeIntervals.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          ) : null}
 
-      {!isAssistantPage && chartTabs.length > 1 ? (
-        <div className="workspace-result-navigation">
-          <div className="workspace-ui-tabs" aria-label="结果内容">
-            {chartTabs.map((tab) => {
-              const label =
-                tab === 'bazi'
-                  ? '八字'
-                  : tab === 'ziwei'
-                    ? '紫微'
-                    : tab === 'qimen-lifetime'
-                      ? '奇门'
-                      : tab === 'astrolabe'
-                        ? '星盘'
-                        : tab === 'qizheng'
-                          ? '七政'
-                          : tab === 'bazhai'
-                            ? '八宅'
-                            : tab === 'minglu'
-                              ? '命录'
-                              : '排盘';
-              return (
-                <Button
-                  type="button"
-                  key={tab}
-                  className={`workspace-ui-tab ${activeChartTab === tab ? 'is-active' : ''}`}
-                  onClick={() => switchTab(tab)}
-                >
-                  {label}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+          {!isAssistantPage && chartTabs.length > 1 && !inlineBaziSubTabs ? (
+            <div className="workspace-result-navigation">
+              <div className="workspace-ui-tabs" aria-label="结果内容">
+                {chartTabs.map((tab) => {
+                  const label =
+                    tab === 'bazi'
+                      ? '八字'
+                      : tab === 'ziwei'
+                        ? '紫微'
+                        : tab === 'qimen-lifetime'
+                          ? '奇门'
+                          : tab === 'astrolabe'
+                            ? '星盘'
+                            : tab === 'qizheng'
+                              ? '七政'
+                              : tab === 'bazhai'
+                                ? '八宅'
+                                : tab === 'minglu'
+                                  ? '命录'
+                                  : '排盘';
+                  return (
+                    <Button
+                      type="button"
+                      key={tab}
+                      className={`workspace-ui-tab ${activeChartTab === tab ? 'is-active' : ''}`}
+                      onClick={() => switchTab(tab)}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
       <div
         className={`result-tab-stage${
@@ -3341,6 +3368,7 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                           isInstant={isInstantResult}
                           timeBasisLabel={instantTimeBasisLabel}
                           variant={showInlineBaziReading ? 'board' : 'full'}
+                          headerExtra={baziSubTabsNode}
                         />
                         {showInlineBaziReading ? (
                           <BaziReadingPanel
@@ -3598,38 +3626,46 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
           aria-hidden={isAssistantPage || activeChartTab !== 'minglu'}
         >
           {mountedTabs.minglu ? (
-            baziBirthRange.requested ? (
-              <>
-                <BirthRangeNavigator state={rangeNavigatorState} />
-                {mingluRange.error ? (
-                  <p className="error-text" role="alert">
-                    {mingluRange.error}
-                  </p>
-                ) : baziBirthRange.error ? (
-                  <p className="error-text" role="alert">
-                    {baziBirthRange.error}
-                  </p>
-                ) : baziBirthRange.paused || mingluRange.paused ? (
-                  <p role="status">当前出生样本命录计算已暂停，可以继续读取当前条目。</p>
-                ) : mingluRange.loading || !mingluRange.article ? (
-                  <p role="status">正在等待当前出生样本的八字、紫微与命录资料…</p>
-                ) : ziweiError ? (
-                  <p className="error-text" role="alert">
-                    {ziweiError}
-                  </p>
-                ) : !ziweiRuntime ? (
-                  <p role="status">
-                    正在等待当前出生样本的紫微运行时，命录正文将在资料齐备后显示。
-                  </p>
-                ) : (
-                  <MingluWikiView article={mingluRange.article} />
-                )}
-              </>
-            ) : mingluArticle ? (
-              <MingluWikiView article={mingluArticle} />
-            ) : (
-              <InlineSkeleton />
-            )
+            <>
+              {inlineBaziSubTabs ? (
+                <div className="bazi-minglu-subbar">
+                  <strong>命录</strong>
+                  {baziSubTabsNode}
+                </div>
+              ) : null}
+              {baziBirthRange.requested ? (
+                <>
+                  <BirthRangeNavigator state={rangeNavigatorState} />
+                  {mingluRange.error ? (
+                    <p className="error-text" role="alert">
+                      {mingluRange.error}
+                    </p>
+                  ) : baziBirthRange.error ? (
+                    <p className="error-text" role="alert">
+                      {baziBirthRange.error}
+                    </p>
+                  ) : baziBirthRange.paused || mingluRange.paused ? (
+                    <p role="status">当前出生样本命录计算已暂停，可以继续读取当前条目。</p>
+                  ) : mingluRange.loading || !mingluRange.article ? (
+                    <p role="status">正在等待当前出生样本的八字、紫微与命录资料…</p>
+                  ) : ziweiError ? (
+                    <p className="error-text" role="alert">
+                      {ziweiError}
+                    </p>
+                  ) : !ziweiRuntime ? (
+                    <p role="status">
+                      正在等待当前出生样本的紫微运行时，命录正文将在资料齐备后显示。
+                    </p>
+                  ) : (
+                    <MingluWikiView article={mingluRange.article} />
+                  )}
+                </>
+              ) : mingluArticle ? (
+                <MingluWikiView article={mingluArticle} />
+              ) : (
+                <InlineSkeleton />
+              )}
+            </>
           ) : null}
         </div>
 
@@ -3826,6 +3862,8 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
             )
           ) : null}
         </div>
+      </div>
+      </div>
       </div>
 
       {!isAssistantPage ? (
