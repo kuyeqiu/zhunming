@@ -3191,9 +3191,9 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
       </small>
     </div>
   ) : null;
-  // 解读中栏：仅八字单人盘、非即时盘、非时辰区间模式，且桌面分栏布局时启用
-  const showBaziReadingPane =
-    showEmbeddedAssistant &&
+  // 方案 A：八字单人盘改为「左宽主工作台（四柱盘 + 岁运 + 格局喜用卡）+ 右可拖拽 AI」双栏，不再挤占 400px 窄左栏
+  const showBaziReadingPane = false;
+  const showInlineBaziReading =
     !isInstantResult &&
     inputState.analysisMode === 'single' &&
     activeChartTab === 'bazi' &&
@@ -3206,6 +3206,7 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
         className={`workspace-ai-composer-toolbar${hasAdjustablePromptScope ? '' : ' is-single'}`}
       >
         <WorkspaceButton
+          variant="outline"
           className="workspace-question-picker-trigger"
           onClick={() => inspiration.open('matter')}
         >
@@ -3332,14 +3333,22 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                         ) : null}
                       </div>
                     ) : baziResult ? (
-                      <BaziChartBoard
-                        title={isInstantResult ? '八字即时盘' : '八字总览'}
-                        name={isInstantResult ? '当前时刻' : inputState.name || '当前命盘'}
-                        result={baziResult}
-                        isInstant={isInstantResult}
-                        timeBasisLabel={instantTimeBasisLabel}
-                        variant={showBaziReadingPane ? 'board' : 'full'}
-                      />
+                      <div className="bazi-a-stack">
+                        <BaziChartBoard
+                          title={isInstantResult ? '八字即时盘' : '八字总览'}
+                          name={isInstantResult ? '当前时刻' : inputState.name || '当前命盘'}
+                          result={baziResult}
+                          isInstant={isInstantResult}
+                          timeBasisLabel={instantTimeBasisLabel}
+                          variant={showInlineBaziReading ? 'board' : 'full'}
+                        />
+                        {showInlineBaziReading ? (
+                          <BaziReadingPanel
+                            result={baziResult}
+                            name={inputState.name || '当前命盘'}
+                          />
+                        ) : null}
+                      </div>
                     ) : null}
                   </>
                 )}
@@ -3624,7 +3633,9 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
           ) : null}
         </div>
 
-        {showEmbeddedAssistant ? <ResultPaneResizer side="left" /> : null}
+        {showEmbeddedAssistant ? (
+          <ResultPaneResizer side={showBaziReadingPane ? 'left' : 'right'} />
+        ) : null}
 
         {showBaziReadingPane && baziResult ? (
           <div

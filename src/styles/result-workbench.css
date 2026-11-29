@@ -6,17 +6,17 @@
 
 .result-tab-stage.result-workbench {
   --w-left: 400px;
-  --w-right: 400px;
-  --w-min: 260px;
+  --w-right: 460px;
+  --w-min: 280px;
   --w-max: 820px;
-  --rw-line: hsl(0 0% 88%);
-  --rw-ink: hsl(0 0% 7%);
-  --rw-ink-med: hsl(0 0% 27%);
-  --rw-ink-light: hsl(0 0% 45%);
-  --rw-ink-faint: hsl(0 0% 63%);
-  --rw-cinnabar: hsl(357 58% 39%);
-  --rw-cinnabar-soft: hsl(357 58% 39% / 0.07);
-  --rw-sunk: hsl(0 0% 97%);
+  --rw-line: rgba(24, 23, 21, 0.1);
+  --rw-ink: #181715;
+  --rw-ink-med: #3e3c37;
+  --rw-ink-light: #6d6960;
+  --rw-ink-faint: #98938a;
+  --rw-cinnabar: #9e2a2b;
+  --rw-cinnabar-soft: rgba(158, 42, 43, 0.07);
+  --rw-sunk: #faf9f5;
 }
 
 @media (min-width: 980px) {
@@ -266,4 +266,518 @@
   font-size: 0.72em;
   color: var(--rw-ink-light);
   line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   方案 A：现代清爽八字命盘工作台
+   左宽主工作台（纯白舒朗四柱盘 + 岁运步格 + 格局喜用卡 + 折叠依据）
+   + 可拖拽分隔条 + 右侧清爽 AI 解答窗口
+   ═══════════════════════════════════════════════════════════════ */
+.result-workbench .bazi-view-container {
+  width: 100%;
+  max-width: none;
+}
+
+.result-workbench .bazi-a-stack {
+  display: grid;
+  gap: 18px;
+  padding: 4px 18px 40px 2px;
+}
+
+/* 1. 四柱原局大卡：去灰底、纯白高对比、五行传统色标、原局与岁运分明 */
+.result-workbench .bazi-showcase-card {
+  background: #ffffff;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 14px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 4px 20px rgba(24, 23, 21, 0.03);
+}
+
+.result-workbench .bazi-showcase-card .result-showcase-head {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-card {
+  background: #ffffff;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-header {
+  padding: 12px 16px;
+  background: #faf9f5;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #181715;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-table {
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell {
+  background: #ffffff;
+  border-color: rgba(24, 23, 21, 0.07);
+  padding: 10px 8px;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell.is-head {
+  background: #faf9f5;
+  color: #4a4843;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 10px 8px;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell.is-label {
+  background: #fcfbf8;
+  color: #8c887f;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell.is-day-master {
+  background: rgba(158, 42, 43, 0.035);
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell.is-day-master.is-head {
+  background: rgba(158, 42, 43, 0.075);
+  color: #9e2a2b;
+}
+
+.result-workbench .bazi-showcase-card .bazi-pillars-cell.is-fortune-start {
+  border-left: 2px dashed rgba(158, 42, 43, 0.28);
+}
+
+.result-workbench .bazi-ganzhi-symbol {
+  font-family: var(--ink-font-serif, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.result-workbench .bazi-ganzhi-symbol[data-wuxing='木'],
+.result-workbench .bazi-hidden-stem-list strong[data-wuxing='木'] {
+  color: #257a52;
+}
+
+.result-workbench .bazi-ganzhi-symbol[data-wuxing='火'],
+.result-workbench .bazi-hidden-stem-list strong[data-wuxing='火'] {
+  color: #b83a2d;
+}
+
+.result-workbench .bazi-ganzhi-symbol[data-wuxing='土'],
+.result-workbench .bazi-hidden-stem-list strong[data-wuxing='土'] {
+  color: #9b6a2c;
+}
+
+.result-workbench .bazi-ganzhi-symbol[data-wuxing='金'],
+.result-workbench .bazi-hidden-stem-list strong[data-wuxing='金'] {
+  color: #7d6844;
+}
+
+.result-workbench .bazi-ganzhi-symbol[data-wuxing='水'],
+.result-workbench .bazi-hidden-stem-list strong[data-wuxing='水'] {
+  color: #255b8a;
+}
+
+/* 2. 方案 A 格局与喜用解读卡 */
+.bazi-a-reading {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px 24px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(24, 23, 21, 0.03);
+}
+
+.bazi-a-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.bazi-a-verdict__main h2 {
+  margin: 0;
+  font-family: var(--ink-font-serif, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #181715;
+  line-height: 1.3;
+}
+
+.bazi-a-dot {
+  margin: 0 6px;
+  color: #9e2a2b;
+}
+
+.bazi-a-verdict__meta {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: #8c887f;
+  letter-spacing: 0.04em;
+}
+
+.bazi-a-verdict__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bazi-a-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+  background: #faf9f5;
+  color: #4a4843;
+}
+
+.bazi-a-pill.is-use {
+  border-color: rgba(37, 122, 82, 0.28);
+  background: rgba(37, 122, 82, 0.06);
+  color: #1f6b47;
+}
+
+.bazi-a-pill.is-avoid {
+  border-color: rgba(158, 42, 43, 0.25);
+  background: rgba(158, 42, 43, 0.05);
+  color: #9e2a2b;
+}
+
+.bazi-a-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bazi-a-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 10px;
+  background: #fcfbf8;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.bazi-a-stat:hover {
+  border-color: rgba(24, 23, 21, 0.28);
+  background: #ffffff;
+}
+
+.bazi-a-stat.is-accent {
+  border-top: 2.5px solid #181715;
+}
+
+.bazi-a-stat.is-use {
+  border-top: 2.5px solid #257a52;
+}
+
+.bazi-a-stat.is-avoid {
+  border-top: 2.5px solid #9e2a2b;
+}
+
+.bazi-a-stat__label {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: #8c887f;
+}
+
+.bazi-a-stat__value {
+  font-family: var(--ink-font-serif, 'Noto Serif SC', serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: #181715;
+}
+
+.bazi-a-stat__desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6d6960;
+}
+
+.bazi-a-func {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #faf9f5;
+  border: 1px solid rgba(24, 23, 21, 0.07);
+}
+
+.bazi-a-func h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #181715;
+}
+
+.bazi-a-func ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #4a4843;
+}
+
+/* 可折叠结构化推演依据 */
+.bazi-a-details {
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 10px;
+  background: #fcfbf8;
+  overflow: hidden;
+}
+
+.bazi-a-details > summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bazi-a-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bazi-a-details__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e2c28;
+}
+
+.bazi-a-details__counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.bazi-a-details__counts em {
+  font-style: normal;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.bazi-a-details__counts em.is-pass {
+  background: rgba(37, 122, 82, 0.1);
+  color: #1f6b47;
+}
+
+.bazi-a-details__counts em.is-fail {
+  background: rgba(158, 42, 43, 0.09);
+  color: #9e2a2b;
+}
+
+.bazi-a-details__toggle {
+  color: #8c887f;
+}
+
+.bazi-a-rule-list {
+  margin: 0;
+  padding: 0 16px 14px;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid rgba(24, 23, 21, 0.07);
+  padding-top: 12px;
+}
+
+.bazi-a-rule-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 23, 21, 0.07);
+}
+
+.bazi-a-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bazi-a-rule-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2e2c28;
+}
+
+.bazi-a-rule-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.bazi-a-rule-badge.is-pass {
+  background: rgba(37, 122, 82, 0.1);
+  color: #1f6b47;
+}
+
+.bazi-a-rule-badge.is-fail {
+  background: rgba(158, 42, 43, 0.09);
+  color: #9e2a2b;
+}
+
+.bazi-a-rule-badge.is-pending {
+  background: rgba(155, 106, 44, 0.1);
+  color: #8a5e24;
+}
+
+.bazi-a-rule-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #5a5750;
+}
+
+/* 古籍典籍 Tab 卡 */
+.bazi-a-classics {
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.bazi-a-classics__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #faf9f5;
+  border-bottom: 1px solid rgba(24, 23, 21, 0.08);
+}
+
+.bazi-a-classics__tabs button {
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #6d6960;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.bazi-a-classics__tabs button:hover {
+  color: #181715;
+  background: rgba(24, 23, 21, 0.04);
+}
+
+.bazi-a-classics__tabs button.is-active {
+  background: #ffffff;
+  border-color: rgba(24, 23, 21, 0.14);
+  color: #9e2a2b;
+  font-weight: 600;
+}
+
+.bazi-a-classics__panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.bazi-a-classics__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bazi-a-classics__title strong {
+  font-size: 14px;
+  color: #181715;
+}
+
+.bazi-a-classics__title a {
+  font-size: 12px;
+  color: #9e2a2b;
+  text-decoration: none;
+}
+
+.bazi-a-classics__title a:hover {
+  text-decoration: underline;
+}
+
+.bazi-a-classics__verse {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 2.5px solid #9e2a2b;
+  border-radius: 0 6px 6px 0;
+  background: rgba(158, 42, 43, 0.035);
+  font-family: var(--ink-font-reading, 'Songti SC', serif);
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #3e3c37;
+}
+
+.bazi-a-classics__lines {
+  display: grid;
+  gap: 6px;
+}
+
+.bazi-a-classics__lines p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #4a4843;
+}
+
+/* 右侧 AI 底部「问题灵感」按钮配色统一（去深灰底） */
+.result-workbench .workspace-question-picker-trigger {
+  background: #ffffff;
+  border: 1px solid rgba(24, 23, 21, 0.16);
+  color: #2e2c28;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.result-workbench .workspace-question-picker-trigger:hover:not(:disabled) {
+  background: #f5f3ee;
+  border-color: rgba(24, 23, 21, 0.3);
+  color: #181715;
+}
+
+@media (max-width: 900px) {
+  .bazi-a-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
