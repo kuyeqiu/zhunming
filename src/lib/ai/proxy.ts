@@ -15,8 +15,8 @@ import { consumeBuiltinAiRateLimit, type AiRateLimitEnv } from './rate-limit';
 
 const DEFAULT_BASE_URL = 'https://api.deepseek.com/v1';
 const DEFAULT_MODEL = 'deepseek-chat';
-const MAX_PROMPT_LENGTH = 50_000;
-const MAX_MESSAGES = 30;
+const MAX_PROMPT_LENGTH = 500_000;
+const MAX_MESSAGES = 60;
 const UPSTREAM_FETCH_TIMEOUT_MS = 60_000;
 const UPSTREAM_STREAM_IDLE_TIMEOUT_MS = 60_000;
 const UPSTREAM_STREAM_TOTAL_TIMEOUT_MS = 300_000;
@@ -42,6 +42,7 @@ export type AiEnv = AiRateLimitEnv & {
   AI_DEFAULT_ENABLED?: string;
   AI_STREAM_IDLE_TIMEOUT_MS?: string;
   AI_STREAM_TOTAL_TIMEOUT_MS?: string;
+  AI_MAX_TOKENS?: string;
   AI_TRUST_PROXY?: string;
 };
 
@@ -173,6 +174,23 @@ export async function handleAiAnalyze(
 
   const systemPrompt = isMultiTurn ? SYSTEM_PROMPT_CHAT : SYSTEM_PROMPT_SINGLE;
 
+  const configuredMaxTokens = Number(env?.AI_MAX_TOKENS);
+  const requestPayload: Record<string, unknown> = {
+    model: provider.model,
+    stream: true,
+    temperature: 0.7,
+    messages: [
+      {
+        role: 'system',
+        content: systemPrompt,
+      },
+      ...chatMessages,
+    ],
+  };
+  if (Number.isFinite(configuredMaxTokens) && configuredMaxTokens > 0) {
+    requestPayload.max_tokens = Math.floor(configuredMaxTokens);
+  }
+
   const endpoint = `${provider.baseUrl}/chat/completions`;
   const upstreamResult = await fetchUpstreamWithRetry(
     endpoint,
@@ -182,19 +200,7 @@ export async function handleAiAnalyze(
         Authorization: `Bearer ${provider.apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        model: provider.model,
-        stream: true,
-        max_tokens: 8192,
-        temperature: 0.7,
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt,
-          },
-          ...chatMessages,
-        ],
-      }),
+      body: JSON.stringify(requestPayload),
       signal: request.signal,
     },
     runtime,
