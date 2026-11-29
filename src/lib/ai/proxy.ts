@@ -17,9 +17,9 @@ const DEFAULT_BASE_URL = 'https://api.deepseek.com/v1';
 const DEFAULT_MODEL = 'deepseek-chat';
 const MAX_PROMPT_LENGTH = 50_000;
 const MAX_MESSAGES = 30;
-const UPSTREAM_FETCH_TIMEOUT_MS = 25_000;
-const UPSTREAM_STREAM_IDLE_TIMEOUT_MS = 30_000;
-const UPSTREAM_STREAM_TOTAL_TIMEOUT_MS = 95_000;
+const UPSTREAM_FETCH_TIMEOUT_MS = 60_000;
+const UPSTREAM_STREAM_IDLE_TIMEOUT_MS = 60_000;
+const UPSTREAM_STREAM_TOTAL_TIMEOUT_MS = 300_000;
 const UPSTREAM_RETRY_DELAYS_MS = [500, 1500];
 const BLOCKED_CUSTOM_AI_HOSTS = new Set(['localhost', 'metadata', 'metadata.google.internal']);
 
@@ -28,7 +28,8 @@ const SSE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Methods': 'POST,OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Content-Type': 'text/event-stream; charset=utf-8',
-  'Cache-Control': 'no-cache',
+  'Cache-Control': 'no-cache, no-transform',
+  'X-Accel-Buffering': 'no',
   Connection: 'keep-alive',
 };
 
@@ -237,8 +238,12 @@ export async function handleAiAnalyze(
     const streamTimeouts = getStreamTimeouts(runtime, env);
     const streamDeadline = Date.now() + streamTimeouts.totalTimeoutMs;
     let doneSent = false;
+    let lastWriteAt = Date.now();
 
     try {
+      await writer.write(encoder.encode(': connected\n\n'));
+      lastWriteAt = Date.now();
+
       while (true) {
         const { done, value } = await readStreamChunk(
           reader,
@@ -279,6 +284,11 @@ export async function handleAiAnalyze(
             if (typeof delta === 'string' && delta) {
               const payload = JSON.stringify({ content: delta });
               await writer.write(encoder.encode(`data: ${payload}\n\n`));
+              lastWriteAt = Date.now();
+            } else if (Date.now() - lastWriteAt >= 5_000) {
+              // 推理模型思考阶段可能持续输出 reasoning_content，定期发送 SSE 心跳保活
+              await writer.write(encoder.encode(': keepalive\n\n'));
+              lastWriteAt = Date.now();
             }
           } catch (error) {
             if (error instanceof UpstreamStreamResponseError) throw error;

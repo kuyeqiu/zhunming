@@ -188,6 +188,14 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
     return;
   }
 
+  const isEventStream = apiResponse.headers.get('content-type')?.includes('text/event-stream');
+  if (isEventStream) {
+    response.setHeader('X-Accel-Buffering', 'no');
+    response.setHeader('Cache-Control', 'no-cache, no-transform');
+    request.socket?.setNoDelay(true);
+    response.flushHeaders();
+  }
+
   Readable.fromWeb(apiResponse.body).pipe(response);
 }
 
