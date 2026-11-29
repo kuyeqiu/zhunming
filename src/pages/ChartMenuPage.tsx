@@ -10,7 +10,9 @@ import { InkHexagramAside } from '@/components/ink/InkHexagram';
  */
 export function ChartMenuPage() {
   const { cases } = useActivePersonalCase();
-  const features = WORKSPACE_FEATURES.filter((item) => item.group === 'chart');
+  const features = WORKSPACE_FEATURES.filter(
+    (item) => item.group === 'chart' && item.id !== 'bazi-ziwei',
+  );
 
   return (
     <WorkspacePage title="排盘" width="wide" className="chart-menu-page">

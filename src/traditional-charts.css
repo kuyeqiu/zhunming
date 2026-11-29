@@ -3765,7 +3765,9 @@
 
 .traditional-qimen-actions {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
 }
 
 .traditional-qimen-btn {
@@ -5314,6 +5316,8 @@
   color: var(--text-secondary);
   font-weight: 500;
   margin-right: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .stages-header,

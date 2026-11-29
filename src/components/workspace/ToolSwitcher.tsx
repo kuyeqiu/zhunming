@@ -22,7 +22,9 @@ export function WorkspaceToolSwitcher({
   ariaLabel: string;
   getFeaturePath?: (featureId: WorkspaceFeatureId) => string;
 }) {
-  const features = WORKSPACE_FEATURES.filter((item) => item.group === group);
+  const features = WORKSPACE_FEATURES.filter(
+    (item) => item.group === group && item.id !== 'bazi-ziwei',
+  );
   if (features.length <= 1) return null;
 
   return (

@@ -14,7 +14,8 @@
 }
 
 .qizheng-flow-target-fields input,
-.qizheng-flow-target-fields select {
+.qizheng-flow-target-fields select,
+.qizheng-flow-target-fields [data-slot="select-trigger"] {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;

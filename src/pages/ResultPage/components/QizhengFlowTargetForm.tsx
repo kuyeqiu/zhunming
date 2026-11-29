@@ -1,9 +1,22 @@
 import { useState, type FormEvent } from 'react';
 import { parseQizhengFlowTarget, type QizhengFlowTarget } from '@/lib/qizheng-flow-target';
+import { DropdownSelect } from '@/components/DropdownSelect';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import './QizhengFlowTargetForm.css';
+
+const QIZHENG_MODE_OPTIONS = [
+  { value: 'natal', label: '本命' },
+  { value: 'yearly', label: '流年' },
+  { value: 'monthly', label: '流月' },
+  { value: 'daily', label: '流日' },
+] as const;
+
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({
+  value: String(i + 1),
+  label: `${i + 1}月`,
+}));
 
 export function QizhengFlowTargetForm({
   target,
@@ -62,16 +75,12 @@ export function QizhengFlowTargetForm({
       <div className="qizheng-flow-target-fields">
         <Label>
           查看范围
-          <select
-            aria-label="七政查看范围"
+          <DropdownSelect
+            ariaLabel="七政查看范围"
             value={mode}
-            onChange={(event) => setMode(event.target.value)}
-          >
-            <option value="natal">本命</option>
-            <option value="yearly">流年</option>
-            <option value="monthly">流月</option>
-            <option value="daily">流日</option>
-          </select>
+            options={QIZHENG_MODE_OPTIONS}
+            onChange={(value) => setMode(value)}
+          />
         </Label>
         {mode !== 'natal' ? (
           <Label>
@@ -96,37 +105,30 @@ export function QizhengFlowTargetForm({
         {mode === 'monthly' || mode === 'daily' ? (
           <Label>
             月份
-            <select
-              aria-label="流曜月份"
+            <DropdownSelect
+              ariaLabel="流曜月份"
               value={month}
-              onChange={(event) => {
-                setMonth(event.target.value);
+              options={MONTH_OPTIONS}
+              onChange={(value) => {
+                setMonth(value);
                 setDay('1');
               }}
-            >
-              {Array.from({ length: 12 }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  {i + 1}月
-                </option>
-              ))}
-            </select>
+            />
           </Label>
         ) : null}
         {mode === 'daily' ? (
           <>
             <Label>
               日期
-              <select
-                aria-label="流曜日期"
+              <DropdownSelect
+                ariaLabel="流曜日期"
                 value={day}
-                onChange={(event) => setDay(event.target.value)}
-              >
-                {Array.from({ length: Number.isFinite(days) ? days : 31 }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {i + 1}日
-                  </option>
-                ))}
-              </select>
+                options={Array.from({ length: Number.isFinite(days) ? days : 31 }, (_, i) => ({
+                  value: String(i + 1),
+                  label: `${i + 1}日`,
+                }))}
+                onChange={(value) => setDay(value)}
+              />
             </Label>
             <Label>
               目标时刻
