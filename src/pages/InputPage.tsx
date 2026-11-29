@@ -241,6 +241,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
     useState<CompatibilityPromptSource>('bazi');
   const [error, setError] = useState('');
   const [isInstantDialogOpen, setIsInstantDialogOpen] = useState(false);
+  const [selectedChartCaseId, setSelectedChartCaseId] = useState<string | null>(routeCaseId);
   const [casePickerRole, setCasePickerRole] = useState<PersonRole | null>(null);
   const [caseSearchText, setCaseSearchText] = useState('');
   const [personInputKeys, setPersonInputKeys] = useState({ self: 0, partner: 0 });
@@ -274,6 +275,7 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
     setError('');
     setCompatMode(nextConfig.compatibility);
     const nextForm = createFormFromLocation(searchParams, nextConfig, routeCase);
+    setSelectedChartCaseId(routeCase?.id ?? null);
     setForm(nextForm);
     setCompatibilityPromptSource('bazi');
     setPersonInputModes({
@@ -414,6 +416,20 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
   function closeCasePicker() {
     setCasePickerRole(null);
     setCaseSearchText('');
+  }
+
+  function selectChartCase(record: PersonalHistoryRecord | null) {
+    setSelectedChartCaseId(record?.id ?? null);
+    const nextForm = record
+      ? normalizeFormForTool(hydratePersonalCaseInput(createFormForTool(config), record), config)
+      : createFormForTool(config);
+    setPersonInputKeys((current) => ({ ...current, self: current.self + 1 }));
+    setForm(nextForm);
+    setPersonInputModes((current) => ({
+      ...current,
+      self: getPersonInputMode(nextForm, 'self'),
+    }));
+    setError('');
   }
 
   function chooseCase(record: PersonalHistoryRecord) {
@@ -827,13 +843,49 @@ export function InputPage({ mode = 'chart' }: { mode?: 'chart' | 'profile' }) {
           ) : (
             <div className="ink-split-stage">
               <div className="ink-split-stage__main">
-                <PrivacyHint />
-                {renderFormLayout()}
-                {error ? <div className="workspace-ui-form-error">{error}</div> : null}
-                <div className="workspace-ui-form-actions is-sticky-mobile">
-                  <WorkspaceButton variant="primary" size="large" block onClick={handleSubmit}>
-                    查看完整{config.label}盘面
-                  </WorkspaceButton>
+                <div className="profile-ledger-body">
+                  <aside className="profile-ledger-side" aria-label="已存岁庚">
+                    <div className="profile-ledger-side-head">
+                      <span>已存岁庚</span>
+                      <button
+                        type="button"
+                        className="profile-ledger-new"
+                        onClick={() => selectChartCase(null)}
+                      >
+                        + 新岁庚
+                      </button>
+                    </div>
+                    {cases.length ? (
+                      <ul className="profile-ledger-list">
+                        {sortPersonalCasesForQuickSwitch(cases).map((record) => (
+                          <li key={record.id}>
+                            <button
+                              type="button"
+                              className={`profile-ledger-item${record.id === selectedChartCaseId ? ' is-active' : ''}`}
+                              onClick={() => selectChartCase(record)}
+                            >
+                              <span className="profile-ledger-item-name">{record.name}</span>
+                              <span className="profile-ledger-item-meta">{record.birthText}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="profile-ledger-empty">
+                        还没有已存岁庚，可直接在右侧填入资料起盘，或前往岁庚页登记保存。
+                      </div>
+                    )}
+                  </aside>
+                  <div className="profile-ledger-form">
+                    <PrivacyHint />
+                    {renderFormLayout()}
+                    {error ? <div className="workspace-ui-form-error">{error}</div> : null}
+                    <div className="workspace-ui-form-actions is-sticky-mobile">
+                      <WorkspaceButton variant="primary" size="large" block onClick={handleSubmit}>
+                        查看完整{config.label}盘面
+                      </WorkspaceButton>
+                    </div>
+                  </div>
                 </div>
               </div>
               <InkHexagramAside
