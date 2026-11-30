@@ -6,6 +6,8 @@ import {
   adminApi,
   type AdminAiConfig,
   type AdminAiTestResult,
+  type AdminApiLogRow,
+  type AdminApiLogSummary,
   type AdminAuditRow,
   type AdminBatchRow,
   type AdminOrderRow,
@@ -15,11 +17,12 @@ import {
 } from '@/lib/admin-api';
 import '@/styles/admin.css';
 
-type Tab = 'overview' | 'ai' | 'users' | 'orders' | 'products' | 'cdk' | 'audit';
+type Tab = 'overview' | 'ai' | 'logs' | 'users' | 'orders' | 'products' | 'cdk' | 'audit';
 
 const TABS: Array<{ id: Tab; label: string; hint: string }> = [
   { id: 'overview', label: '概览', hint: '关键计数' },
   { id: 'ai', label: '模型与密钥', hint: 'API 与策略' },
+  { id: 'logs', label: 'API 日志', hint: '调用与报错' },
   { id: 'users', label: '用户', hint: '角色与状态' },
   { id: 'orders', label: '订单', hint: '跨用户流水' },
   { id: 'products', label: '商品', hint: '套餐与单次' },
@@ -63,6 +66,20 @@ function dateTime(iso: string | null): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function dateTimeSec(iso: string | null): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function formatDuration(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return '—';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
 /** 后台不需要水墨诗意，要的是密度与可扫描性：等宽数字、紧行距、细边框。 */
 export function AdminPage() {
   const [tab, setTab] = useState<Tab>('overview');
@@ -77,6 +94,16 @@ export function AdminPage() {
   const [products, setProducts] = useState<AdminProductRow[]>([]);
   const [batches, setBatches] = useState<AdminBatchRow[]>([]);
   const [audit, setAudit] = useState<AdminAuditRow[]>([]);
+  const [apiLogs, setApiLogs] = useState<AdminApiLogRow[]>([]);
+  const [apiLogSummary, setApiLogSummary] = useState<AdminApiLogSummary>({
+    total: 0,
+    calls24h: 0,
+    errors24h: 0,
+  });
+  const [logLevel, setLogLevel] = useState<'' | 'error' | 'warn' | 'info'>('');
+  const [logQuery, setLogQuery] = useState('');
+  const [confirmClearLogs, setConfirmClearLogs] = useState(false);
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [codes, setCodes] = useState<string[]>([]);
 
@@ -136,6 +163,11 @@ export function AdminPage() {
       try {
         if (target === 'overview') setOverview((await adminApi.overview()).overview);
         if (target === 'ai') syncAiForm((await adminApi.aiConfig()).config);
+        if (target === 'logs') {
+          const res = await adminApi.logs({ level: logLevel || undefined, q: logQuery, limit: 150 });
+          setApiLogs(res.logs);
+          setApiLogSummary(res.summary);
+        }
         if (target === 'users') setUsers((await adminApi.users(query)).users);
         if (target === 'orders') setOrders((await adminApi.orders()).orders);
         if (target === 'products') setProducts((await adminApi.products()).products);
@@ -152,7 +184,7 @@ export function AdminPage() {
         setLoading(false);
       }
     },
-    [query, syncAiForm],
+    [query, logLevel, logQuery, syncAiForm],
   );
 
   useEffect(() => {
@@ -1087,6 +1119,178 @@ export function AdminPage() {
               </table>
             </div>
           </>
+        ) : null}
+
+        {tab === 'logs' ? (
+          <div className="admin-logs-section">
+            <div className="admin-kpi-grid admin-logs-kpis">
+              <div className="admin-kpi">
+                <span>24h 接口调用</span>
+                <strong>{apiLogSummary.calls24h}</strong>
+              </div>
+              <div className="admin-kpi">
+                <span>24h 报错次数</span>
+                <strong className={apiLogSummary.errors24h > 0 ? 'is-danger-num' : ''}>
+                  {apiLogSummary.errors24h}
+                </strong>
+              </div>
+              <div className="admin-kpi">
+                <span>已存日志条数</span>
+                <strong>{apiLogSummary.total}</strong>
+              </div>
+            </div>
+
+            <div className="admin-logs-toolbar">
+              <div className="admin-logs-filters" role="group" aria-label="日志级别筛选">
+                {(
+                  [
+                    { value: '', label: '全部' },
+                    { value: 'error', label: '仅报错' },
+                    { value: 'warn', label: '警告' },
+                    { value: 'info', label: '正常' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.value || 'all'}
+                    type="button"
+                    className={`admin-btn${logLevel === item.value ? ' admin-btn--primary' : ''}`}
+                    onClick={() => setLogLevel(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <form
+                className="admin-logs-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void load('logs');
+                }}
+              >
+                <Input
+                  type="search"
+                  placeholder="搜索路径、错误码、用户、IP 或模型…"
+                  value={logQuery}
+                  onChange={(e) => setLogQuery(e.target.value)}
+                />
+                <button type="submit" className="admin-btn">
+                  刷新
+                </button>
+              </form>
+              <div className="admin-logs-clear">
+                {confirmClearLogs ? (
+                  <>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger"
+                      onClick={async () => {
+                        setError(null);
+                        try {
+                          const res = await adminApi.clearLogs();
+                          setConfirmClearLogs(false);
+                          setNotice(`已清空 ${res.deleted} 条 API 日志`);
+                          await load('logs');
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : '清空失败');
+                        }
+                      }}
+                    >
+                      确认清空
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn"
+                      onClick={() => setConfirmClearLogs(false)}
+                    >
+                      取消
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="admin-btn"
+                    onClick={() => setConfirmClearLogs(true)}
+                  >
+                    清空日志
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="admin-table-wrap">
+              <table className="admin-table admin-logs-table">
+                <thead>
+                  <tr>
+                    <th>时间</th>
+                    <th>级别</th>
+                    <th>状态 / 耗时</th>
+                    <th>接口与模型</th>
+                    <th>用户 / IP</th>
+                    <th>错误码与详情</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {apiLogs.map((row) => {
+                    const isExpanded = expandedLogId === row.id;
+                    return (
+                      <tr key={row.id} className={`admin-log-row is-${row.level}`}>
+                        <td className="num">{dateTimeSec(row.createdAt)}</td>
+                        <td>
+                          <span className={`admin-log-badge is-${row.level}`}>
+                            {row.level === 'error' ? '报错' : row.level === 'warn' ? '警告' : '正常'}
+                          </span>
+                        </td>
+                        <td className="num">
+                          <strong>{row.status}</strong> · {formatDuration(row.durationMs)}
+                        </td>
+                        <td>
+                          <code>
+                            {row.method} {row.path}
+                          </code>
+                          {row.model ? <div className="admin-log-meta">{row.model}</div> : null}
+                        </td>
+                        <td>
+                          <div>{row.userEmail ?? '访客'}</div>
+                          {row.ip ? <div className="admin-log-meta">{row.ip}</div> : null}
+                        </td>
+                        <td className="admin-log-msg-cell">
+                          {row.errorCode ? (
+                            <code className="admin-log-code">{row.errorCode}</code>
+                          ) : null}
+                          {row.errorMessage ? (
+                            <span className="admin-log-message">{row.errorMessage}</span>
+                          ) : !row.errorCode ? (
+                            <span className="admin-log-ok">—</span>
+                          ) : null}
+                          {row.detail ? (
+                            <div className="admin-log-detail-wrap">
+                              <button
+                                type="button"
+                                className="admin-link-btn"
+                                onClick={() => setExpandedLogId(isExpanded ? null : row.id)}
+                              >
+                                {isExpanded ? '收起详情' : '查看详情'}
+                              </button>
+                              {isExpanded ? (
+                                <pre className="admin-log-detail">{row.detail}</pre>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {apiLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="admin-empty">
+                        暂无 API 调用日志
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
+          </div>
         ) : null}
 
         {tab === 'audit' ? (

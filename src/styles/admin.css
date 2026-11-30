@@ -782,3 +782,141 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* API 调用与报错日志 */
+.admin-logs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-logs-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-kpi strong.is-danger-num {
+  color: #9e2a2b;
+}
+
+.admin-logs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-logs-filters {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.admin-logs-search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-logs-clear {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.admin-btn--danger {
+  background: #8b2324;
+  border-color: #7a1c1d;
+  color: #ffffff;
+}
+
+.admin-btn--danger:hover {
+  background: #731b1c;
+}
+
+.admin-log-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-log-badge.is-error {
+  background: rgba(158, 42, 43, 0.12);
+  color: #9e2a2b;
+}
+
+.admin-log-badge.is-warn {
+  background: rgba(180, 110, 20, 0.12);
+  color: #8a520a;
+}
+
+.admin-log-badge.is-info {
+  background: rgba(47, 107, 79, 0.1);
+  color: #2f6b4f;
+}
+
+.admin-log-row.is-error td {
+  background: rgba(158, 42, 43, 0.025);
+}
+
+.admin-log-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted, #6d6960);
+}
+
+.admin-log-msg-cell {
+  max-width: 420px;
+  word-break: break-word;
+}
+
+.admin-log-code {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(158, 42, 43, 0.08);
+  color: #9e2a2b;
+  font-size: 11.5px;
+}
+
+.admin-log-message {
+  font-size: 12.5px;
+  color: #181715;
+}
+
+.admin-log-ok {
+  color: var(--text-muted, #98938a);
+}
+
+.admin-log-detail-wrap {
+  margin-top: 4px;
+}
+
+.admin-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9e2a2b;
+  font-size: 11.5px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.admin-log-detail {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(24, 23, 21, 0.1);
+  border-radius: 6px;
+  background: #faf9f5;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 220px;
+  overflow: auto;
+}

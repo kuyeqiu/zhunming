@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { clearApiLogs, listApiLogs } from './api-log';
 import { listAudit, recordAudit } from './audit';
 import { listProducts, upsertProduct } from './billing';
 import { getDb, withTransaction } from './db';
@@ -499,6 +500,33 @@ export async function handleAdminRoute(
       apiKey: typeof body.apiKey === 'string' ? body.apiKey : undefined,
     });
     sendJson(response, 200, { ok: true, result });
+    return true;
+  }
+
+  if (route === 'logs' && method === 'GET') {
+    const level = (url.searchParams.get('level') ?? '').trim();
+    const q = (url.searchParams.get('q') ?? '').trim();
+    const limit = Number(url.searchParams.get('limit') ?? 100) || 100;
+    const data = listApiLogs({ level, q, limit });
+    sendJson(response, 200, { ok: true, ...data });
+    return true;
+  }
+
+  if (route === 'logs/clear' && method === 'POST') {
+    const body = await safeBody(request, response);
+    if (!body) return true;
+    const olderThanDays =
+      typeof body.olderThanDays === 'number' && Number.isFinite(body.olderThanDays)
+        ? body.olderThanDays
+        : undefined;
+    const deleted = clearApiLogs(olderThanDays);
+    recordAudit({
+      actorId: admin.id,
+      action: 'logs.clear',
+      target: 'api_logs',
+      payload: { olderThanDays: olderThanDays ?? 'all', deleted },
+    });
+    sendJson(response, 200, { ok: true, deleted });
     return true;
   }
 

@@ -33,7 +33,7 @@ export function getDbFilePath(): string {
   return DB_FILE;
 }
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 function migrate(db: DatabaseSync) {
   db.exec(`
@@ -168,6 +168,28 @@ function migrate(db: DatabaseSync) {
       value TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+  `);
+
+  // v4：API 调用与报错日志（便于后台实时排查 AI / 接口错误）
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS api_logs (
+      id TEXT PRIMARY KEY,
+      level TEXT NOT NULL,
+      method TEXT NOT NULL,
+      path TEXT NOT NULL,
+      status INTEGER NOT NULL,
+      duration_ms INTEGER NOT NULL DEFAULT 0,
+      user_id TEXT,
+      user_email TEXT,
+      ip TEXT,
+      model TEXT,
+      error_code TEXT,
+      error_message TEXT,
+      detail TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_api_logs_created ON api_logs(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_api_logs_level ON api_logs(level, created_at DESC);
   `);
 
   db.prepare(

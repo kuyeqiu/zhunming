@@ -2,13 +2,15 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { handlePublicApiRequest, isPublicApiRequestPath } from '../src/lib/public-api/handler';
 import { handleMcpRequest } from '../src/lib/mcp/handler';
 import { handleAppRequest } from './app/index';
 import { checkAiAccess } from './app/gate';
 import { getEffectiveAiEnv } from './app/settings';
+import { recordApiLog } from './app/api-log';
+import { resolveSession } from './app/session';
 import { onRequest as handleLegacySseRequest } from '../functions/sse';
 import { getPublicApiManifestForRequest } from '../src/lib/public-api/metadata';
 import type { AiEnv } from '../src/lib/ai/proxy';
@@ -108,11 +110,70 @@ function sendJson(response: ServerResponse, statusCode: number, body: unknown) {
   });
 }
 
+function extractJsonErrorInfo(rawText: string): {
+  code?: string;
+  message?: string;
+  detail?: string;
+} {
+  try {
+    const parsed = JSON.parse(rawText) as {
+      error?: string | { code?: unknown; message?: unknown; detail?: unknown };
+      message?: unknown;
+    };
+    if (parsed && typeof parsed === 'object') {
+      if (typeof parsed.error === 'string') {
+        return { message: parsed.error };
+      }
+      if (parsed.error && typeof parsed.error === 'object') {
+        return {
+          code: typeof parsed.error.code === 'string' ? parsed.error.code : undefined,
+          message: typeof parsed.error.message === 'string' ? parsed.error.message : undefined,
+          detail: typeof parsed.error.detail === 'string' ? parsed.error.detail : undefined,
+        };
+      }
+      if (typeof parsed.message === 'string') {
+        return { message: parsed.message };
+      }
+    }
+  } catch {
+    // 非 JSON 响应，直接截断原文作为 detail
+  }
+  const trimmed = rawText.trim();
+  return trimmed ? { detail: trimmed.slice(0, 500) } : {};
+}
+
 async function handleApiRequest(request: IncomingMessage, response: ServerResponse, url: URL) {
+  const startedAt = Date.now();
+  const method = request.method || 'GET';
+  const clientAddress = getTrustedClientAddress(request);
+  let sessionUser: { id: string; email: string } | null = null;
+  try {
+    sessionUser = resolveSession(request);
+  } catch {
+    sessionUser = null;
+  }
+  const aiEnv = getEffectiveAiEnv();
+  const isAiRoute = url.pathname.startsWith('/api/v1/ai/');
+  const activeModel = isAiRoute ? (aiEnv.AI_MODEL || null) : null;
+
   // 付费墙：只锁内置 AI 解读，排盘与盘面全免费
   if (url.pathname.startsWith('/api/v1/ai/analyze')) {
     const verdict = checkAiAccess(request);
     if (!verdict.allowed) {
+      recordApiLog({
+        level: 'warn',
+        method,
+        path: url.pathname,
+        status: 402,
+        durationMs: Date.now() - startedAt,
+        userId: sessionUser?.id ?? null,
+        userEmail: sessionUser?.email ?? null,
+        ip: clientAddress || null,
+        model: activeModel,
+        errorCode: 'PAYWALL',
+        errorMessage: verdict.message,
+        detail: `used=${verdict.used}/${verdict.limit}`,
+      });
       sendJson(response, 402, {
         ok: false,
         error: {
@@ -135,6 +196,19 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
         : await readLimitedNodeRequestBody(request, DEFAULT_MAX_REQUEST_BODY_BYTES);
   } catch (error) {
     if (error instanceof RequestBodyTooLargeError) {
+      recordApiLog({
+        level: 'warn',
+        method,
+        path: url.pathname,
+        status: 413,
+        durationMs: Date.now() - startedAt,
+        userId: sessionUser?.id ?? null,
+        userEmail: sessionUser?.email ?? null,
+        ip: clientAddress || null,
+        model: activeModel,
+        errorCode: 'REQUEST_BODY_TOO_LARGE',
+        errorMessage: `请求体不能超过 ${DEFAULT_MAX_REQUEST_BODY_BYTES} 字节。`,
+      });
       sendJson(response, 413, {
         ok: false,
         error: {
@@ -159,7 +233,6 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
       headers.set(key, value);
     }
   }
-  const clientAddress = getTrustedClientAddress(request);
   if (clientAddress) {
     headers.set(AI_CLIENT_ADDRESS_HEADER, clientAddress);
   } else {
@@ -173,7 +246,7 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
       body,
     }),
     undefined,
-    getEffectiveAiEnv(),
+    aiEnv,
     undefined,
     { preset: readRuntimePreset(process.env.MINGYU_API_PRESET) },
   );
@@ -184,6 +257,19 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
   });
 
   if (request.method === 'HEAD' || !apiResponse.body) {
+    if (method !== 'OPTIONS') {
+      recordApiLog({
+        level: apiResponse.status >= 500 ? 'error' : apiResponse.status >= 400 ? 'warn' : 'info',
+        method,
+        path: url.pathname,
+        status: apiResponse.status,
+        durationMs: Date.now() - startedAt,
+        userId: sessionUser?.id ?? null,
+        userEmail: sessionUser?.email ?? null,
+        ip: clientAddress || null,
+        model: activeModel,
+      });
+    }
     response.end();
     return;
   }
@@ -194,6 +280,105 @@ async function handleApiRequest(request: IncomingMessage, response: ServerRespon
     response.setHeader('Cache-Control', 'no-cache, no-transform');
     request.socket?.setNoDelay(true);
     response.flushHeaders();
+
+    let sseBuffer = '';
+    let sseError: { code?: string; message?: string; detail?: string } | null = null;
+    let logged = false;
+    const finalizeStreamLog = (streamErr?: unknown) => {
+      if (logged) return;
+      logged = true;
+      const errCode = sseError?.code || (streamErr ? 'SSE_PIPE_ERROR' : null);
+      const errMessage =
+        sseError?.message ||
+        (streamErr instanceof Error ? streamErr.message : streamErr ? String(streamErr) : null);
+      const errDetail = sseError?.detail || null;
+      recordApiLog({
+        level: errCode || errMessage ? 'error' : 'info',
+        method,
+        path: url.pathname,
+        status: apiResponse.status,
+        durationMs: Date.now() - startedAt,
+        userId: sessionUser?.id ?? null,
+        userEmail: sessionUser?.email ?? null,
+        ip: clientAddress || null,
+        model: activeModel,
+        errorCode: errCode,
+        errorMessage: errMessage,
+        detail: errDetail,
+      });
+    };
+
+    const inspector = new Transform({
+      transform(chunk, _encoding, callback) {
+        try {
+          sseBuffer += Buffer.isBuffer(chunk) ? chunk.toString('utf8') : String(chunk);
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() ?? '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            if (payload.includes('"error"')) {
+              const info = extractJsonErrorInfo(payload);
+              if (info.code || info.message) sseError = info;
+            }
+          }
+        } catch {
+          // 忽略日志解析异常，绝不影响流式输出
+        }
+        callback(null, chunk);
+      },
+      flush(callback) {
+        if (sseBuffer.trim().startsWith('data:') && sseBuffer.includes('"error"')) {
+          const info = extractJsonErrorInfo(sseBuffer.trim().slice(5).trim());
+          if (info.code || info.message) sseError = info;
+        }
+        finalizeStreamLog();
+        callback();
+      },
+    });
+
+    const source = Readable.fromWeb(apiResponse.body);
+    source.on('error', (err) => finalizeStreamLog(err));
+    response.on('close', () => finalizeStreamLog());
+    source.pipe(inspector).pipe(response);
+    return;
+  }
+
+  if (apiResponse.status >= 400) {
+    const rawText = await apiResponse.text();
+    const errInfo = extractJsonErrorInfo(rawText);
+    recordApiLog({
+      level: apiResponse.status >= 500 ? 'error' : 'warn',
+      method,
+      path: url.pathname,
+      status: apiResponse.status,
+      durationMs: Date.now() - startedAt,
+      userId: sessionUser?.id ?? null,
+      userEmail: sessionUser?.email ?? null,
+      ip: clientAddress || null,
+      model: activeModel,
+      errorCode: errInfo.code ?? `HTTP_${apiResponse.status}`,
+      errorMessage: errInfo.message ?? null,
+      detail: errInfo.detail ?? null,
+    });
+    response.end(rawText);
+    return;
+  }
+
+  if (method !== 'OPTIONS') {
+    recordApiLog({
+      level: 'info',
+      method,
+      path: url.pathname,
+      status: apiResponse.status,
+      durationMs: Date.now() - startedAt,
+      userId: sessionUser?.id ?? null,
+      userEmail: sessionUser?.email ?? null,
+      ip: clientAddress || null,
+      model: activeModel,
+    });
   }
 
   Readable.fromWeb(apiResponse.body).pipe(response);
@@ -462,6 +647,17 @@ export function createDockerServer(staticRoot = distDir) {
       await handleStaticRequest(request, response, url, staticRoot);
     })().catch((error) => {
       console.error('Docker 服务未处理异常', error);
+      recordApiLog({
+        level: 'error',
+        method: request.method || 'GET',
+        path: request.url || '/',
+        status: 500,
+        durationMs: 0,
+        ip: getTrustedClientAddress(request) || null,
+        errorCode: 'UNHANDLED_EXCEPTION',
+        errorMessage: error instanceof Error ? error.message : String(error),
+        detail: error instanceof Error ? error.stack ?? null : null,
+      });
       if (!response.headersSent) {
         sendText(response, 500, '服务内部错误。');
       } else {

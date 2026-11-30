@@ -102,6 +102,29 @@ export type AdminAiTestResult = {
   error?: string;
 };
 
+export type AdminApiLogRow = {
+  id: string;
+  level: 'info' | 'warn' | 'error';
+  method: string;
+  path: string;
+  status: number;
+  durationMs: number;
+  userId: string | null;
+  userEmail: string | null;
+  ip: string | null;
+  model: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  detail: string | null;
+  createdAt: string;
+};
+
+export type AdminApiLogSummary = {
+  total: number;
+  calls24h: number;
+  errors24h: number;
+};
+
 export class AdminForbiddenError extends Error {}
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -169,5 +192,20 @@ export const adminApi = {
     call<{ ok: boolean; result: AdminAiTestResult }>('ai-config/test', {
       method: 'POST',
       body: JSON.stringify(input),
+    }),
+  logs: (options?: { level?: string; q?: string; limit?: number }) => {
+    const params = new URLSearchParams();
+    if (options?.level) params.set('level', options.level);
+    if (options?.q) params.set('q', options.q);
+    if (options?.limit) params.set('limit', String(options.limit));
+    const qs = params.toString();
+    return call<{ logs: AdminApiLogRow[]; summary: AdminApiLogSummary }>(
+      `logs${qs ? `?${qs}` : ''}`,
+    );
+  },
+  clearLogs: (olderThanDays?: number) =>
+    call<{ ok: boolean; deleted: number }>('logs/clear', {
+      method: 'POST',
+      body: JSON.stringify(olderThanDays ? { olderThanDays } : {}),
     }),
 };
