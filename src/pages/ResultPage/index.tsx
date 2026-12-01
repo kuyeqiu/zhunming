@@ -587,6 +587,24 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
       promptState.promptSource === 'qimen-lifetime');
   const viewportSize = useViewportSize({ width: 0, height: 0 });
   const [isAiPanelHidden, setIsAiPanelHidden] = useState(false);
+  const [isToolRailCollapsed, setIsToolRailCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem('mingyu:result-rail-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleToolRailCollapsed = () => {
+    setIsToolRailCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('mingyu:result-rail-collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const isCompactResultLayout = viewportSize.width > 0 && viewportSize.width < 980;
   const showEmbeddedAssistant = !isAssistantPage && !isCompactResultLayout && !isAiPanelHidden;
   const showAssistantPane = isAssistantPage || showEmbeddedAssistant;
@@ -3234,7 +3252,22 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
 
       <div className="result-workbench-shell">
         {!isAssistantPage ? (
-          <aside className="result-tool-rail" aria-label="命盘切换栏">
+          <aside
+            className={`result-tool-rail${isToolRailCollapsed ? ' is-collapsed' : ''}`}
+            aria-label="命盘切换栏"
+          >
+            <div className="result-tool-rail-head">
+              {!isToolRailCollapsed ? <span className="result-tool-rail-kicker">命盘目录</span> : null}
+              <button
+                type="button"
+                className="result-tool-rail-toggle"
+                onClick={toggleToolRailCollapsed}
+                aria-label={isToolRailCollapsed ? '展开命盘栏' : '收起命盘栏'}
+                title={isToolRailCollapsed ? '展开命盘栏' : '收起命盘栏'}
+              >
+                {isToolRailCollapsed ? '»' : '«'}
+              </button>
+            </div>
             <WorkspaceToolSwitcher
               current={
                 activeChartTab === 'minglu'
@@ -3244,6 +3277,8 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                     : promptState.promptSource
               }
               group="chart"
+              variant="rail"
+              collapsed={isToolRailCollapsed}
               ariaLabel="命盘工具切换"
               getFeaturePath={(featureId) =>
                 isChartWorkspaceId(featureId)
@@ -3261,9 +3296,13 @@ export function ResultPage({ assistantOnly = false }: ResultPageProps) {
                   type="button"
                   className={`result-tool-rail-minglu${activeChartTab === 'minglu' ? ' is-active' : ''}`}
                   aria-current={activeChartTab === 'minglu' ? 'page' : undefined}
+                  title="命录全书"
                   onClick={() => switchTab('minglu')}
                 >
-                  命录
+                  <span className="rail-minglu-mark" aria-hidden="true">
+                    录
+                  </span>
+                  {!isToolRailCollapsed ? <span>命录全书</span> : null}
                 </button>
               </div>
             ) : null}

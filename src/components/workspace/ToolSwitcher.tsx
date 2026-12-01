@@ -16,16 +16,49 @@ export function WorkspaceToolSwitcher({
   group,
   ariaLabel,
   getFeaturePath,
+  variant = 'chips',
+  collapsed = false,
 }: {
   current?: WorkspaceFeatureId;
   group: WorkspaceFeatureGroup;
   ariaLabel: string;
   getFeaturePath?: (featureId: WorkspaceFeatureId) => string;
+  variant?: 'chips' | 'rail';
+  collapsed?: boolean;
 }) {
   const features = WORKSPACE_FEATURES.filter(
     (item) => item.group === group && item.id !== 'bazi-ziwei',
   );
   if (features.length <= 1) return null;
+
+  if (variant === 'rail') {
+    return (
+      <nav
+        className={`workspace-tool-switcher is-rail${collapsed ? ' is-collapsed' : ''}`}
+        aria-label={ariaLabel}
+      >
+        {features.map((feature) => {
+          const fullLabel = feature.id === 'bazi' ? '八字排盘' : feature.label;
+          return (
+            <Link
+              key={feature.id}
+              to={
+                getFeaturePath ? getFeaturePath(feature.id) : buildWorkspaceFeaturePath(feature.id)
+              }
+              className={`workspace-tool-rail-item${feature.id === current ? ' is-active' : ''}`}
+              aria-current={feature.id === current ? 'page' : undefined}
+              title={fullLabel}
+            >
+              <span className="rail-item-mark" aria-hidden="true">
+                {feature.mark}
+              </span>
+              {!collapsed ? <span className="rail-item-label">{fullLabel}</span> : null}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <nav className="workspace-tool-switcher" aria-label={ariaLabel}>
